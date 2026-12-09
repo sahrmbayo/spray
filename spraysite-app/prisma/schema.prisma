@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  OWNER
+}
+
+model Business {
+  id             String        @id @default(cuid())
+  name           String
+  slug           String        @unique
+  whatsappNumber String
+  currency       String
+  tagline        String        @default("")
+  place          String        @default("")
+  logoUrl        String?
+  instagramUrl   String?
+  facebookUrl    String?
+  tiktokUrl      String?
+  isActive       Boolean       @default(true)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  users          User[]
+  products       Product[]
+  settings       SiteSetting[]
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  role         Role
+  businessId   String?
+  business     Business? @relation(fields: [businessId], references: [id])
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Product {
+  id            String   @id @default(cuid())
+  businessId    String
+  business      Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name          String
+  slug          String
+  description   String
+  price         Int
+  size          String
+  category      String
+  scentNotes    String?
+  imageUrl      String?
+  imagePublicId String?
+  inStock       Boolean  @default(true)
+  isVisible     Boolean  @default(true)
+  featured      Boolean  @default(false)
+  bestSeller    Boolean  @default(false)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([businessId, slug])
+  @@index([businessId, isVisible, sortOrder])
+}
+
+model SiteSetting {
+  id         String   @id @default(cuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  key        String
+  value      String
+
+  @@unique([businessId, key])
+}
+
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  email     String
+  createdAt DateTime @default(now())
+
+  @@index([email, createdAt])
+}

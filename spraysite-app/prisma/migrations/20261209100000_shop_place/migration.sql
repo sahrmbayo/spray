@@ -1,0 +1,1 @@
+ALTER TABLE "Business" ADD COLUMN "place" TEXT NOT NULL DEFAULT '';
