@@ -3,11 +3,13 @@ import Link from "next/link";
 import { DeleteProductButton } from "@/components/admin/delete-product-button";
 import { deleteProduct, toggleProductFlag } from "@/lib/actions/products";
 import { formatPrice } from "@/lib/money";
+import { productPath } from "@/lib/site";
 import { quietButton } from "@/lib/styles";
 
 type ListedProduct = {
   id: string;
   name: string;
+  slug: string;
   price: number;
   imageUrl: string | null;
   inStock: boolean;
@@ -45,7 +47,13 @@ function FlagButton({
   );
 }
 
-function ProductControls({ product }: { product: ListedProduct }) {
+function ProductControls({
+  product,
+  businessSlug,
+}: {
+  product: ListedProduct;
+  businessSlug: string;
+}) {
   return (
     <div className="flex flex-wrap gap-2">
       <FlagButton
@@ -76,6 +84,9 @@ function ProductControls({ product }: { product: ListedProduct }) {
         onLabel="Best seller"
         offLabel="Not a best seller"
       />
+      <Link href={productPath(businessSlug, product.slug)} className={quietButton}>
+        View
+      </Link>
       <Link href={`/admin/products/${product.id}/edit`} className={quietButton}>
         Edit
       </Link>
@@ -87,14 +98,16 @@ function ProductControls({ product }: { product: ListedProduct }) {
 export function ProductList({
   products,
   currency,
+  businessSlug,
 }: {
   products: ListedProduct[];
   currency: string;
+  businessSlug: string;
 }) {
   if (products.length === 0) {
     return (
       <p className="rounded-3xl border border-dashed border-line px-6 py-16 text-center text-muted">
-        No products yet. Add the first spray to fill the shop.
+        No products yet. Add the first product to fill the shop.
       </p>
     );
   }
@@ -111,12 +124,16 @@ export function ProductList({
                 ) : null}
               </div>
               <div>
-                <h2 className="text-2xl">{product.name}</h2>
+                <h2 className="text-2xl">
+                  <Link href={productPath(businessSlug, product.slug)} className="underline-offset-4 hover:underline">
+                    {product.name}
+                  </Link>
+                </h2>
                 <p className="text-sm text-muted">{formatPrice(product.price, currency)}</p>
               </div>
             </div>
             <div className="mt-4">
-              <ProductControls product={product} />
+              <ProductControls product={product} businessSlug={businessSlug} />
             </div>
           </li>
         ))}
@@ -142,12 +159,17 @@ export function ProductList({
                         <Image src={product.imageUrl} alt="" fill className="object-cover" sizes="44px" />
                       ) : null}
                     </div>
-                    <span className="font-medium">{product.name}</span>
+                    <Link
+                      href={productPath(businessSlug, product.slug)}
+                      className="font-medium underline-offset-4 hover:underline"
+                    >
+                      {product.name}
+                    </Link>
                   </div>
                 </td>
                 <td className="px-4 py-3">{formatPrice(product.price, currency)}</td>
                 <td className="px-4 py-3">
-                  <ProductControls product={product} />
+                  <ProductControls product={product} businessSlug={businessSlug} />
                 </td>
               </tr>
             ))}

@@ -28,7 +28,7 @@ function productInput(overrides: Partial<ProductInput> = {}): ProductInput {
     description: "A test scent.",
     price: 1000,
     size: "50ml",
-    category: "Perfume",
+    categoryId: "",
     scentNotes: null,
     imageUrl: null,
     imagePublicId: null,
@@ -99,7 +99,7 @@ describe("uploads and messages", () => {
       "Hi Atelier, I'm interested in the Velvet Oud (100ml) listed at GH₵185.00. Is it available? https://example.com/s/atelier/products/velvet-oud",
     );
     expect(generalContactMessage("Atelier")).toBe(
-      "Hi Atelier, I'd like to ask about your sprays.",
+      "Hi Atelier, I'd like to ask about your shop.",
     );
     expect(buildWhatsAppLink("+233 20 123 4567", "Hello world")).toBe(
       "https://wa.me/233201234567?text=Hello%20world",
@@ -130,11 +130,16 @@ describe("one owner cannot access another shop", () => {
   let businessB = "";
   let productA = "";
   let productB = "";
+  let categoryId = "";
 
   beforeAll(async () => {
     await prisma.business.deleteMany({
       where: { slug: { startsWith: "isolation-" } },
     });
+    const category = await prisma.category.create({
+      data: { name: `Isolation category ${stamp}`, sortOrder: 0 },
+    });
+    categoryId = category.id;
 
     const shopA = await prisma.business.create({
       data: {
@@ -159,12 +164,12 @@ describe("one owner cannot access another shop", () => {
 
     const createdA = await createOwnedProduct(
       businessA,
-      productInput({ slug: `spray-a-${stamp}`, name: "Spray A" }),
+      productInput({ slug: `spray-a-${stamp}`, name: "Spray A", categoryId }),
       businessB,
     );
     const createdB = await createOwnedProduct(
       businessB,
-      productInput({ slug: `spray-b-${stamp}`, name: "Spray B" }),
+      productInput({ slug: `spray-b-${stamp}`, name: "Spray B", categoryId }),
       businessA,
     );
     productA = createdA.id;
@@ -180,6 +185,7 @@ describe("one owner cannot access another shop", () => {
     await prisma.business.deleteMany({
       where: { slug: { startsWith: "isolation-" } },
     });
+    await prisma.category.deleteMany({ where: { id: categoryId } });
     await prisma.$disconnect();
   });
 
@@ -196,7 +202,7 @@ describe("one owner cannot access another shop", () => {
       updateOwnedProduct(
         businessA,
         productB,
-        productInput({ name: "Stolen", slug: `stolen-${stamp}` }),
+        productInput({ name: "Stolen", slug: `stolen-${stamp}`, categoryId }),
         businessB,
       ),
     ).rejects.toBeInstanceOf(NotFoundError);
@@ -212,7 +218,7 @@ describe("one owner cannot access another shop", () => {
   it("keeps a new product on the session shop when the form posts another business id", async () => {
     const created = await createOwnedProduct(
       businessA,
-      productInput({ slug: `owned-a-${stamp}`, name: "Owned by A" }),
+      productInput({ slug: `owned-a-${stamp}`, name: "Owned by A", categoryId }),
       businessB,
     );
     expect(created.businessId).toBe(businessA);
@@ -252,7 +258,7 @@ describe("one owner cannot access another shop", () => {
   it("shows only visible products from that shop", async () => {
     const hidden = await createOwnedProduct(
       businessA,
-      productInput({ slug: `hidden-${stamp}`, name: "Hidden", isVisible: false }),
+      productInput({ slug: `hidden-${stamp}`, name: "Hidden", isVisible: false, categoryId }),
     );
     const visible = await getPublicProducts(businessA);
     expect(visible.map((item) => item.id)).not.toContain(hidden.id);

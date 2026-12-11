@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     default: "Shop",
     template: "%s",
   },
-  description: "Perfume and body spray showcase",
+  description: "Shop showcase. Order on WhatsApp.",
 };
 
 export const dynamic = "force-dynamic";

@@ -21,7 +21,7 @@ export default async function AdminHomePage() {
           Add product
         </Link>
       </div>
-      <ProductList products={products} currency={business.currency} />
+      <ProductList products={products} currency={business.currency} businessSlug={business.slug} />
     </div>
   );
 }

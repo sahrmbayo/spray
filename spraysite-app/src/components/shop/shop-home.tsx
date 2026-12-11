@@ -36,31 +36,30 @@ export function ShopHome({ shop }: { shop: PublicShop }) {
       ) : null}
       <main>
         <section className="mx-auto max-w-3xl px-4 py-16 text-center sm:py-24">
-          <p className="text-xs uppercase tracking-[0.22em] text-muted">Perfume and body spray</p>
-          <h1 className="mt-4 text-4xl leading-tight sm:text-6xl">{headline}</h1>
+          <h1 className="text-4xl leading-tight sm:text-6xl">{headline}</h1>
           {business.tagline ? (
             <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-muted">{business.tagline}</p>
           ) : null}
           <a href="#products" className={`${primaryButton} mt-8`}>
-            Shop the sprays
+            Shop the collection
           </a>
         </section>
         <ProductRail
           id="new-arrivals"
           title="New arrivals"
-          description="The latest sprays added to this shop."
+          description="The latest products added to this shop."
           products={highlights.arrivals}
         />
         <ProductRail
           id="most-popular"
           title="Most popular"
-          description="The scents this shop puts forward."
+          description="The products this shop puts forward."
           products={highlights.popular}
         />
         <ProductRail
           id="best-selling"
           title="Best selling"
-          description="The bottles the shop marks as its strongest sellers."
+          description="The products the shop marks as its strongest sellers."
           products={highlights.bestSelling}
         />
         <section id="products" className="mx-auto max-w-6xl scroll-mt-24 px-4 pb-8">
@@ -72,7 +71,7 @@ export function ShopHome({ shop }: { shop: PublicShop }) {
             />
           </div>
           <div className="mt-8">
-            <ProductGrid products={cards} />
+            <ProductGrid products={cards} categories={shop.categories} />
           </div>
         </section>
       </main>

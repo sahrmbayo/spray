@@ -96,7 +96,7 @@ export default async function ProductPage({
           <Link href={shopPath(business.slug)} className="text-sm text-muted underline-offset-4 hover:underline">
             Back to {business.name}
           </Link>
-          <p className="mt-6 text-xs uppercase tracking-[0.18em] text-muted">{product.category}</p>
+          <p className="mt-6 text-xs uppercase tracking-[0.18em] text-muted">{product.category.name}</p>
           {product.bestSeller || product.featured ? (
             <p className="mt-3 text-sm font-medium">
               {product.bestSeller ? "Best seller" : "Most popular"}

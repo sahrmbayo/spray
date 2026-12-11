@@ -7,7 +7,7 @@ export type ProductInput = {
   description: string;
   price: number;
   size: string;
-  category: string;
+  categoryId: string;
   scentNotes: string | null;
   imageUrl: string | null;
   imagePublicId: string | null;
@@ -20,6 +20,8 @@ export type ProductInput = {
 
 export type ProductFlag = "inStock" | "isVisible" | "featured" | "bestSeller";
 
+const withCategory = { category: true } as const;
+
 function productData(data: ProductInput) {
   return {
     name: data.name,
@@ -27,7 +29,7 @@ function productData(data: ProductInput) {
     description: data.description,
     price: data.price,
     size: data.size,
-    category: data.category,
+    categoryId: data.categoryId,
     scentNotes: data.scentNotes,
     imageUrl: data.imageUrl,
     imagePublicId: data.imagePublicId,
@@ -42,6 +44,7 @@ function productData(data: ProductInput) {
 export async function listOwnedProducts(businessId: string) {
   return prisma.product.findMany({
     where: { businessId },
+    include: withCategory,
     orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
   });
 }
@@ -49,6 +52,7 @@ export async function listOwnedProducts(businessId: string) {
 export async function getPublicProducts(businessId: string) {
   return prisma.product.findMany({
     where: { businessId, isVisible: true },
+    include: withCategory,
     orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
   });
 }
@@ -56,12 +60,14 @@ export async function getPublicProducts(businessId: string) {
 export async function getPublicProduct(businessId: string, slug: string) {
   return prisma.product.findFirst({
     where: { businessId, slug, isVisible: true },
+    include: withCategory,
   });
 }
 
 export async function getOwnedProduct(businessId: string, productId: string) {
   const product = await prisma.product.findFirst({
     where: { id: productId, businessId },
+    include: withCategory,
   });
   if (!product) throw new NotFoundError();
   return product;

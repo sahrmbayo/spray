@@ -4,6 +4,7 @@ import { saveProduct } from "@/lib/actions/products";
 import { requireOwner } from "@/lib/auth";
 import { NotFoundError } from "@/lib/errors";
 import { minorToMajorInput } from "@/lib/money";
+import { listCategoryOptions } from "@/lib/categories";
 import { getOwnedProduct } from "@/lib/products";
 
 export default async function EditProductPage({
@@ -13,6 +14,7 @@ export default async function EditProductPage({
 }) {
   const { id } = await params;
   const { business } = await requireOwner();
+  const categories = await listCategoryOptions();
 
   let product: Awaited<ReturnType<typeof getOwnedProduct>>;
   try {
@@ -31,6 +33,8 @@ export default async function EditProductPage({
           action={saveProduct}
           currency={business.currency}
           submitLabel="Save product"
+          categories={categories}
+          businessSlug={business.slug}
           values={{
             id: product.id,
             name: product.name,
@@ -38,7 +42,7 @@ export default async function EditProductPage({
             description: product.description,
             price: minorToMajorInput(product.price),
             size: product.size,
-            category: product.category,
+            categoryId: product.categoryId,
             scentNotes: product.scentNotes ?? "",
             sortOrder: String(product.sortOrder),
             inStock: product.inStock,

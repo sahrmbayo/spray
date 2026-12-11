@@ -3,6 +3,8 @@
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { initialActionState, type ActionState } from "@/lib/action-state";
+import Link from "next/link";
+import { productPath } from "@/lib/site";
 import { slugify } from "@/lib/slug";
 import { inputClass, primaryButton } from "@/lib/styles";
 
@@ -25,10 +27,14 @@ export function ProductForm({
   currency,
   submitLabel,
   values,
+  categories,
+  businessSlug,
 }: {
   action: (state: ActionState, formData: FormData) => Promise<ActionState>;
   currency: string;
   submitLabel: string;
+  categories: { id: string; name: string }[];
+  businessSlug: string;
   values: {
     id?: string;
     name: string;
@@ -36,7 +42,7 @@ export function ProductForm({
     description: string;
     price: string;
     size: string;
-    category: string;
+    categoryId: string;
     scentNotes: string;
     sortOrder: string;
     inStock: boolean;
@@ -99,7 +105,16 @@ export function ProductForm({
           aria-invalid={Boolean(errors.slug)}
           className={inputClass}
         />
-        <p className="mt-1.5 text-sm text-muted">This becomes the product link. You can edit it.</p>
+        {values.id && slug ? (
+          <Link
+            href={productPath(businessSlug, slugify(slug))}
+            className="mt-1.5 inline-block text-sm underline underline-offset-4"
+          >
+            Open product
+          </Link>
+        ) : (
+          <p className="mt-1.5 text-sm text-muted">This becomes the product link. You can edit it.</p>
+        )}
         <FieldError message={errors.slug} />
       </div>
 
@@ -130,7 +145,7 @@ export function ProductForm({
             id="size"
             name="size"
             defaultValue={values.size}
-            placeholder="100ml"
+            placeholder="100ml, Medium, or 42"
             required
             aria-invalid={Boolean(errors.size)}
             className={inputClass}
@@ -138,19 +153,27 @@ export function ProductForm({
           <FieldError message={errors.size} />
         </div>
         <div>
-          <label htmlFor="category" className="mb-1.5 block text-sm font-medium">
+          <label htmlFor="categoryId" className="mb-1.5 block text-sm font-medium">
             Category
           </label>
-          <input
-            id="category"
-            name="category"
-            defaultValue={values.category}
-            placeholder="Perfume"
+          <select
+            id="categoryId"
+            name="categoryId"
+            defaultValue={values.categoryId}
             required
-            aria-invalid={Boolean(errors.category)}
+            disabled={categories.length === 0}
+            aria-invalid={Boolean(errors.categoryId)}
             className={inputClass}
-          />
-          <FieldError message={errors.category} />
+          >
+            {categories.length === 0 ? <option value="">No categories yet</option> : null}
+            {categories.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
+          </select>
+          <p className="mt-1.5 text-sm text-muted">The platform admin chooses this list.</p>
+          <FieldError message={errors.categoryId} />
         </div>
       </div>
 
@@ -166,6 +189,7 @@ export function ProductForm({
           aria-invalid={Boolean(errors.scentNotes)}
           className={inputClass}
         />
+        <p className="mt-1.5 text-sm text-muted">Optional. Leave this blank for bags, shoes, and other products.</p>
         <FieldError message={errors.scentNotes} />
       </div>
 

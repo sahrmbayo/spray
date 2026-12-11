@@ -4,6 +4,8 @@ import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { initialActionState, type ActionState } from "@/lib/action-state";
 import { LEONE_LABEL, LEONE_SYMBOL } from "@/lib/money";
+import Link from "next/link";
+import { shopPath } from "@/lib/site";
 import { slugify } from "@/lib/slug";
 import { inputClass, primaryButton } from "@/lib/styles";
 
@@ -87,7 +89,13 @@ export function BusinessForm({
           onBlur={() => setSlug(slugify(slug))}
           className={inputClass}
         />
-        <p className="mt-1.5 text-sm text-muted">The public shop lives at /s/{slug || "link-name"}.</p>
+        {values.id && slug ? (
+          <Link href={shopPath(slug)} className="mt-1.5 inline-block text-sm underline underline-offset-4">
+            Open shop
+          </Link>
+        ) : (
+          <p className="mt-1.5 text-sm text-muted">The public shop lives at /s/{slug || "link-name"}.</p>
+        )}
         {errors.slug ? <p className="mt-1.5 text-sm text-danger">{errors.slug}</p> : null}
       </div>
       <div>

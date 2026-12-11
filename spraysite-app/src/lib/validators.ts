@@ -67,6 +67,8 @@ export const accountSchema = z.object({
   newPassword: z.string().max(200),
 });
 
+export const categoryNameSchema = z.string().trim().min(1, "Enter a category name.").max(40);
+
 export const ownerPasswordSchema = z.object({
   currentPassword: z.string().min(1, "Enter your current password."),
   newPassword: z.string().min(8, "Use at least 8 characters.").max(200),
@@ -80,8 +82,8 @@ export const productFieldsSchema = z.object({
     .string()
     .trim()
     .refine((value) => parseMajorPrice(value) !== null, "Enter a price like 45.00."),
-  size: z.string().trim().min(1, "Enter a size, such as 100ml.").max(40),
-  category: z.string().trim().min(1, "Enter a category.").max(40),
+  size: z.string().trim().min(1, "Enter a size.").max(40),
+  categoryId: z.string().trim().min(1, "Choose a category."),
   scentNotes: z
     .string()
     .trim()

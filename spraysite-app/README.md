@@ -1,6 +1,6 @@
 # Spraysite
 
-A mobile-first showcase for perfume and body-spray shops. Visitors browse products and order on WhatsApp. There is no checkout and no customer accounts.
+A mobile-first shop showcase. Visitors browse products and order on WhatsApp. There is no checkout and no customer accounts. Shops can sell perfume, bags, shoes, and any other category the platform admin adds.
 
 Each shop has its own page at `/s/[businessSlug]`. The home page `/` shows the shop named by `HOME_BUSINESS_SLUG`. Owners manage only their own shop at `/admin`. A super admin creates shops and owner logins at `/super`.
 
@@ -101,6 +101,7 @@ Do not call Cloudinary from pages or forms. Keep that inside the storage helper.
 - The shop page has **Share the collection**, which sends the shop name and link to the phone share sheet, or copies the link.
 - The public shop shows New arrivals, Most popular, and Best selling above the full collection. Most popular and best selling are chosen by the owner. New arrivals are the newest products.
 - `/super` creates, edits, and deactivates shops. Each shop edit page sets that business email and password.
+- `/super/categories` is where the platform admin adds, renames, and removes categories. Shop owners pick from that list. A category used by a product cannot be removed.
 - `/super/account` changes the platform admin email and password. The current password is required.
 
 There is no public sign-up. An owner session only carries that owner’s `businessId`. Product, setting, and upload queries use that id from the session. A business id sent by the browser is ignored. Another owner’s product comes back as not found.

@@ -7,7 +7,7 @@ import { getHomeBusinessSlug } from "@/lib/site";
 function shopMetadata(shop: PublicShop, canonical: string): Metadata {
   const title = shop.business.name;
   const description =
-    shop.business.tagline || shop.settings.heroHeadline || `${title} perfume and body sprays`;
+    shop.business.tagline || shop.settings.heroHeadline || title;
   return {
     title,
     description,

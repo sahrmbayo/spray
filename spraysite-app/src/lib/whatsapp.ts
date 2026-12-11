@@ -14,5 +14,5 @@ export function productOrderMessage(input: {
 }
 
 export function generalContactMessage(businessName: string) {
-  return `Hi ${businessName}, I'd like to ask about your sprays.`;
+  return `Hi ${businessName}, I'd like to ask about your shop.`;
 }

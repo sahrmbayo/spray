@@ -1,17 +1,19 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { ProductCard } from "@/components/shop/product-card";
 import type { ShopCard } from "@/lib/catalog";
+import { inputClass } from "@/lib/styles";
 
-export function ProductGrid({ products }: { products: ShopCard[] }) {
+export function ProductGrid({
+  products,
+  categories,
+}: {
+  products: ShopCard[];
+  categories: string[];
+}) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
-  const categories = useMemo(() => {
-    const names = Array.from(new Set(products.map((product) => product.category)));
-    names.sort((a, b) => a.localeCompare(b));
-    return ["All", ...names];
-  }, [products]);
 
   const filtered = products.filter((product) => {
     const haystack = `${product.name} ${product.size} ${product.category} ${product.scentNotes ?? ""}`.toLowerCase();
@@ -40,27 +42,27 @@ export function ProductGrid({ products }: { products: ShopCard[] }) {
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search by name or scent"
+            placeholder="Search by name"
             className="min-h-12 w-full rounded-2xl border border-line bg-white px-4 text-base"
           />
         </div>
-        <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Categories">
-          {categories.map((item) => {
-            const selected = item === category;
-            return (
-              <button
-                key={item}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => setCategory(item)}
-                className={`min-h-11 shrink-0 rounded-full px-4 text-sm ${
-                  selected ? "bg-ink text-paper" : "border border-line bg-white text-ink"
-                }`}
-              >
+        <div>
+          <label htmlFor="category-filter" className="mb-1.5 block text-sm font-medium">
+            Category
+          </label>
+          <select
+            id="category-filter"
+            value={category}
+            onChange={(event) => setCategory(event.target.value)}
+            className={inputClass}
+          >
+            <option value="All">All</option>
+            {categories.map((item) => (
+              <option key={item} value={item}>
                 {item}
-              </button>
-            );
-          })}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
@@ -69,7 +71,7 @@ export function ProductGrid({ products }: { products: ShopCard[] }) {
       </p>
 
       {filtered.length === 0 ? (
-        <p className="mt-6 text-muted">No sprays match that search.</p>
+        <p className="mt-6 text-muted">No products match that search.</p>
       ) : (
         <ul className="mt-4 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
           {filtered.map((product, index) => (

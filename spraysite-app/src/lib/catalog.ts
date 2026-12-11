@@ -85,11 +85,15 @@ export async function loadPublicShop(slug: string) {
     getPublicProducts(business.id),
     getSettingsMap(business.id),
   ]);
+  const categoryNames = categoryNamesInOrder(products);
   return {
     business,
     products,
     settings,
-    cards: products.map((product) => toShopCard(business, product)),
+    categories: categoryNames,
+    cards: products.map((product) =>
+      toShopCard(business, { ...product, category: product.category.name }),
+    ),
     contactHref: buildWhatsAppLink(
       business.whatsappNumber,
       generalContactMessage(business.name),
@@ -98,6 +102,19 @@ export async function loadPublicShop(slug: string) {
 }
 
 export type PublicShop = NonNullable<Awaited<ReturnType<typeof loadPublicShop>>>;
+
+function categoryNamesInOrder(products: { category: { name: string; sortOrder: number } }[]) {
+  const ordered = [...products].sort(
+    (left, right) =>
+      left.category.sortOrder - right.category.sortOrder ||
+      left.category.name.localeCompare(right.category.name),
+  );
+  const names: string[] = [];
+  for (const product of ordered) {
+    if (!names.includes(product.category.name)) names.push(product.category.name);
+  }
+  return names;
+}
 
 export function pickShopHighlights(cards: ShopCard[]) {
   const arrivals = [...cards]

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { ActionState } from "@/lib/action-state";
 import { requireOwner } from "@/lib/auth";
-import { isUniqueViolation } from "@/lib/db";
+import { isUniqueViolation, prisma } from "@/lib/db";
 import { NotFoundError } from "@/lib/errors";
 import { readFormImage } from "@/lib/images";
 import { parseMajorPrice } from "@/lib/money";
@@ -47,7 +47,7 @@ export async function saveProduct(
     description: formData.get("description"),
     price: formData.get("price"),
     size: formData.get("size"),
-    category: formData.get("category"),
+    categoryId: formData.get("categoryId"),
     scentNotes: formData.get("scentNotes"),
     sortOrder: String(formData.get("sortOrder") ?? "0"),
   });
@@ -59,6 +59,14 @@ export async function saveProduct(
   const price = parseMajorPrice(parsed.data.price);
   if (price === null) {
     return { fieldErrors: { price: "Enter a price like 45.00." } };
+  }
+
+  const category = await prisma.category.findUnique({
+    where: { id: parsed.data.categoryId },
+    select: { id: true },
+  });
+  if (!category) {
+    return { fieldErrors: { categoryId: "Choose a category." } };
   }
 
   const productId = String(formData.get("id") ?? "");
@@ -104,7 +112,7 @@ export async function saveProduct(
     description: parsed.data.description,
     price,
     size: parsed.data.size,
-    category: parsed.data.category,
+    categoryId: parsed.data.categoryId,
     scentNotes: parsed.data.scentNotes,
     sortOrder: parsed.data.sortOrder,
     inStock: formData.get("inStock") === "on",

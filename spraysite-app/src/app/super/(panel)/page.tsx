@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { setBusinessActiveAction } from "@/lib/actions/businesses";
 import { listBusinesses } from "@/lib/businesses";
+import { shopPath } from "@/lib/site";
 import { primaryButton, quietButton } from "@/lib/styles";
 
 export default async function SuperHomePage() {
@@ -11,11 +12,18 @@ export default async function SuperHomePage() {
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-4xl">Shops</h1>
-          <p className="mt-2 text-muted">Create a shop and an owner login. There is no public sign-up.</p>
+          <p className="mt-2 text-muted">
+            Create a shop and an owner login. Add Bags, Shoes, and other categories from the button beside Add shop.
+          </p>
         </div>
-        <Link href="/super/businesses/new" className={primaryButton}>
-          Add shop
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/super/categories" className={quietButton}>
+            Categories
+          </Link>
+          <Link href="/super/businesses/new" className={primaryButton}>
+            Add shop
+          </Link>
+        </div>
       </div>
       {businesses.length === 0 ? (
         <p className="rounded-3xl border border-dashed border-line px-6 py-16 text-center text-muted">
@@ -30,7 +38,12 @@ export default async function SuperHomePage() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h2 className="text-2xl">{business.name}</h2>
-                    <p className="mt-1 text-sm text-muted">/s/{business.slug}</p>
+                    <Link
+                      href={shopPath(business.slug)}
+                      className="mt-1 inline-block text-sm underline underline-offset-4"
+                    >
+                      Open shop
+                    </Link>
                     <p className="mt-1 text-sm">{owner ? owner.email : "No owner login yet"}</p>
                     <p className="mt-2 text-sm">{business.isActive ? "Active" : "Inactive"}</p>
                   </div>

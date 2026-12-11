@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { SettingsForm } from "@/components/admin/settings-form";
 import { requireOwner } from "@/lib/auth";
 import { LEONE_LABEL, LEONE_SYMBOL } from "@/lib/money";
 import { getSettingsMap, SETTING_ANNOUNCEMENT, SETTING_HERO } from "@/lib/settings";
+import { shopPath } from "@/lib/site";
 
 export default async function SettingsPage() {
   const { business } = await requireOwner();
@@ -16,7 +18,11 @@ export default async function SettingsPage() {
       <dl className="mt-6 grid gap-2 rounded-3xl border border-line bg-white px-4 py-4 text-sm">
         <div className="flex justify-between gap-4">
           <dt className="text-muted">Link</dt>
-          <dd>/s/{business.slug}</dd>
+          <dd>
+            <Link href={shopPath(business.slug)} className="underline underline-offset-4">
+              Open shop
+            </Link>
+          </dd>
         </div>
         <div className="flex justify-between gap-4">
           <dt className="text-muted">Currency</dt>

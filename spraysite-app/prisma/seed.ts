@@ -161,27 +161,43 @@ async function main() {
     },
   });
 
+  const categoryNames = ["Perfume", "Body spray", "Bags", "Shoes"];
+  const categoryIds = new Map<string, string>();
+  for (const [index, name] of categoryNames.entries()) {
+    const category = await prisma.category.upsert({
+      where: { name },
+      update: {},
+      create: { name, sortOrder: index },
+    });
+    categoryIds.set(name, category.id);
+  }
+
   for (const product of sampleProducts) {
+    const categoryId = categoryIds.get(product.category);
+    if (!categoryId) {
+      throw new Error(`Missing category ${product.category}`);
+    }
+    const data = {
+      name: product.name,
+      description: product.description,
+      price: product.price,
+      size: product.size,
+      categoryId,
+      scentNotes: product.scentNotes,
+      imageUrl: product.imageUrl,
+      inStock: product.inStock,
+      isVisible: true,
+      featured: product.featured,
+      bestSeller: product.bestSeller,
+      sortOrder: product.sortOrder,
+    };
     await prisma.product.upsert({
       where: { businessId_slug: { businessId: business.id, slug: product.slug } },
-      update: {
-        name: product.name,
-        description: product.description,
-        price: product.price,
-        size: product.size,
-        category: product.category,
-        scentNotes: product.scentNotes,
-        imageUrl: product.imageUrl,
-        inStock: product.inStock,
-        isVisible: true,
-        featured: product.featured,
-        bestSeller: product.bestSeller,
-        sortOrder: product.sortOrder,
-      },
+      update: data,
       create: {
         businessId: business.id,
-        ...product,
-        isVisible: true,
+        slug: product.slug,
+        ...data,
       },
     });
   }

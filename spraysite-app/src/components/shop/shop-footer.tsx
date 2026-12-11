@@ -26,7 +26,7 @@ export function ShopFooter({
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-12 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="font-serif text-2xl">{name}</p>
-          <p className="mt-2 text-sm text-muted">Perfume and body sprays, ordered on WhatsApp.</p>
+          <p className="mt-2 text-sm text-muted">Browse the shop and order on WhatsApp.</p>
         </div>
         <div className="flex flex-col items-start gap-4">
           {socials.length > 0 ? (
