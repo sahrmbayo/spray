@@ -10,9 +10,9 @@ export function productOrderMessage(input: {
   priceLabel: string;
   productUrl: string;
 }) {
-  return `Hi ${input.businessName}, I'm interested in the ${input.productName} (${input.size}) listed at ${input.priceLabel}. Is it available? ${input.productUrl}`;
+  return `Hi ${input.businessName}, I'm interested in the ${input.productName} (${input.size}) listed at ${input.priceLabel}. Is it available? This message is from the ${input.businessName} website. ${input.productUrl}`;
 }
 
 export function generalContactMessage(businessName: string) {
-  return `Hi ${businessName}, I'd like to ask about your shop.`;
+  return `Hi ${businessName}, I'd like to ask about your shop. This message is from the ${businessName} website.`;
 }

@@ -96,10 +96,10 @@ describe("uploads and messages", () => {
         productUrl: "https://example.com/s/atelier/products/velvet-oud",
       }),
     ).toBe(
-      "Hi Atelier, I'm interested in the Velvet Oud (100ml) listed at GH₵185.00. Is it available? https://example.com/s/atelier/products/velvet-oud",
+      "Hi Atelier, I'm interested in the Velvet Oud (100ml) listed at GH₵185.00. Is it available? This message is from the Atelier website. https://example.com/s/atelier/products/velvet-oud",
     );
     expect(generalContactMessage("Atelier")).toBe(
-      "Hi Atelier, I'd like to ask about your shop.",
+      "Hi Atelier, I'd like to ask about your shop. This message is from the Atelier website.",
     );
     expect(buildWhatsAppLink("+233 20 123 4567", "Hello world")).toBe(
       "https://wa.me/233201234567?text=Hello%20world",
