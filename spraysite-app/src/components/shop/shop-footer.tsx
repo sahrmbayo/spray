@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactElement } from "react";
 import { WhatsAppButton } from "@/components/shop/whatsapp-button";
 
 function InstagramIcon() {
@@ -46,7 +46,7 @@ export function ShopFooter({
     { label: "Instagram", href: instagramUrl, icon: <InstagramIcon /> },
     { label: "Facebook", href: facebookUrl, icon: <FacebookIcon /> },
     { label: "TikTok", href: tiktokUrl, icon: <TikTokIcon /> },
-  ].filter((item): item is { label: string; href: string; icon: ReactNode } => Boolean(item.href));
+  ].filter((item): item is { label: string; href: string; icon: ReactElement } => Boolean(item.href));
 
   return (
     <footer className="mt-20 border-t border-line">
